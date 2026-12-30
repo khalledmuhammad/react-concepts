@@ -284,7 +284,8 @@ export function reconcile(
     step('commit', title, detail, nodes, op)
   }
 
-  function commitWork(work: Work) {
+  /** Deletions, then children, then this node's own placement, then its own props. */
+  function commitWork(work: Work, placeSelf: () => void) {
     const { node, old } = work
     const domNode = findFiber(dom, node.fiber)!
     let textCleared = false
@@ -311,7 +312,33 @@ export function reconcile(
     }
 
     work.children.forEach((child, i) => {
-      if (child.old) commitWork(child)
+      const place = () => placeChild(child, i)
+      if (child.old) commitWork(child, place)
+      else place()
+    })
+
+    placeSelf()
+    clearText()
+    if (old && old.className !== node.className) {
+      domNode.className = node.className
+      commitOp(
+        { kind: 'className', fiber: node.fiber, value: node.className },
+        `Update className on ${node.fiber}`,
+        'The DOM node stays. Only the attribute that changed is written.',
+        [node],
+      )
+    }
+    if (old && node.text && old.text !== node.text) {
+      domNode.text = node.text
+      commitOp(
+        { kind: 'text', fiber: node.fiber, value: node.text },
+        `Update text on ${node.fiber}`,
+        'The DOM node stays. Only its text is written.',
+        [node],
+      )
+    }
+
+    function placeChild(child: Work, i: number) {
       if (!child.placed) return
       clearText()
       const before = work.children.slice(i + 1).find((c) => !c.placed)?.node.fiber ?? null
@@ -330,26 +357,6 @@ export function reconcile(
             : 'No later sibling is staying in place, so it goes at the end.'
         }${child.placed === 'move' ? ' The DOM node and its state are kept.' : ''}`,
         [child.node],
-      )
-    })
-
-    clearText()
-    if (old && old.className !== node.className) {
-      domNode.className = node.className
-      commitOp(
-        { kind: 'className', fiber: node.fiber, value: node.className },
-        `Update className on ${node.fiber}`,
-        'The DOM node stays. Only the attribute that changed is written.',
-        [node],
-      )
-    }
-    if (old && node.text && old.text !== node.text) {
-      domNode.text = node.text
-      commitOp(
-        { kind: 'text', fiber: node.fiber, value: node.text },
-        `Update text on ${node.fiber}`,
-        'The DOM node stays. Only its text is written.',
-        [node],
       )
     }
   }
@@ -385,7 +392,7 @@ export function reconcile(
   }
 
   if (rootWork.old) {
-    commitWork(rootWork)
+    commitWork(rootWork, () => {})
   } else {
     if (prev) {
       dom = null

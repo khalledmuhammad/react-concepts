@@ -211,3 +211,17 @@ test('steps point at the code line of their canvas node, except for removed ones
   expect(anchorOf(/^Insert/)).toBe('c')
   expect(anchorOf(/^Remove/)).toBeUndefined()
 })
+
+test('a moved node runs its children, then its move, then its own updates', () => {
+  const { prediction } = update(
+    root(
+      node('p', { key: 'a', className: 'old' }, [node('button', { id: 'btn', text: 'x' })]),
+      node('p', { key: 'b' }),
+    ),
+    root(
+      node('p', { key: 'b' }),
+      node('p', { key: 'a', className: 'new' }, [node('button', { id: 'btn', text: 'y' })]),
+    ),
+  )
+  expect(prediction.map((op) => op.kind)).toEqual(['text', 'move', 'className'])
+})
