@@ -1,3 +1,10 @@
+import {
+  COMPONENTS,
+  INSTANCES,
+  STABLE_SLOTS,
+  type RerenderSetup,
+  type Trigger,
+} from '../engine/rerender/types'
 import { ALLOWED_CHILDREN, validateTree } from '../engine/vdom/edits'
 import type { CanvasNode, ElementType } from '../engine/vdom/types'
 import { node } from './nodes'
@@ -114,3 +121,18 @@ function mutate(rng: Rng, old: CanvasNode, parent: ElementType | null): CanvasNo
   return next
 }
 
+
+const subset = <T>(rng: Rng, items: readonly T[], p: number) => items.filter(() => chance(rng, p))
+const SHIELDABLE = COMPONENTS.filter((c) => c !== 'App')
+
+export function randomSetup(rng: Rng): RerenderSetup {
+  return {
+    memo: subset(rng, SHIELDABLE, 0.5),
+    consumers: subset(rng, SHIELDABLE, 0.3),
+    stable: subset(rng, STABLE_SLOTS, 0.5),
+  }
+}
+
+export function randomTrigger(rng: Rng): Trigger {
+  return chance(rng, 0.2) ? { kind: 'theme' } : { kind: 'state', target: pick(rng, INSTANCES) }
+}

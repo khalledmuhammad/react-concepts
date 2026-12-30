@@ -1,8 +1,9 @@
-import { Component, createElement, type ReactNode } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { CONTAINER } from '../engine/vdom/reconcile'
 import type { CanvasNode, DomOp, FiberNode } from '../engine/vdom/types'
+import { Boundary } from './Boundary'
 
 export interface VdomHarness {
   /** Where the live tree renders. Attach it anywhere; the root outlives the mount point. */
@@ -127,25 +128,6 @@ function toElement(node: CanvasNode): ReactNode {
     { className: node.className || undefined, ...(node.key !== null && { key: node.key }) },
     ...(node.text ? [node.text] : node.children.map(toElement)),
   )
-}
-
-class Boundary extends Component<
-  { onError: (error: Error) => void; children?: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch(error: Error) {
-    this.props.onError(error)
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
 }
 
 /**
