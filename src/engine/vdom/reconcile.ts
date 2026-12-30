@@ -130,7 +130,7 @@ export function reconcile(
     } else if (element.children.length === 1) {
       parent.children = [reconcileSingle(parent, old, element.children[0])]
     } else {
-      parent.children = reconcileList(parent, old, element.children)
+      parent.children = reconcileList(parent, old, element)
     }
     parent.node.children = parent.children.map((c) => c.node)
     parent.children.forEach((child, i) => {
@@ -173,7 +173,8 @@ export function reconcile(
     return work
   }
 
-  function reconcileList(parent: Work, old: FiberNode[], elements: CanvasNode[]): Work[] {
+  function reconcileList(parent: Work, old: FiberNode[], list: CanvasNode): Work[] {
+    const elements = list.children
     const result: Work[] = []
     let last = 0
     let i = 0
@@ -243,7 +244,7 @@ export function reconcile(
         'render',
         'Put the remaining old children in a map',
         'Each is stored under its key, or under its index if it has none. React can now find matches in any order.',
-        old.slice(i),
+        [list, ...old.slice(i)],
       )
       for (; i < elements.length; i++) {
         const element = elements[i]

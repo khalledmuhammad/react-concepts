@@ -18,7 +18,7 @@ const PHASE = {
   commit: { label: 'Commit phase', style: 'bg-insert/15 text-insert' },
 }
 
-/** Playground beside visualizer and live React, with the player and drawer below. */
+/** Playground beside visualizer, then the player, then the drawer beside live React. */
 export function ModuleLayout(p: Props) {
   const { step } = p.player
   return (
@@ -35,20 +35,17 @@ export function ModuleLayout(p: Props) {
         >
           {p.playground}
         </section>
-        <div className="thin-scroll flex min-h-0 min-w-0 flex-col gap-3 lg:overflow-y-auto">
-          <section aria-label="Execution visualizer" className="glass shrink-0 rounded-xl p-4">
-            {p.visualizer}
-          </section>
-          <section aria-label="Live React" className="glass shrink-0 rounded-xl p-4">
-            <h2 className="mb-3 text-sm font-medium">Live React</h2>
-            {p.live}
-          </section>
-        </div>
+        <section
+          aria-label="Execution visualizer"
+          className="glass thin-scroll min-h-0 min-w-0 rounded-xl p-4 lg:overflow-y-auto"
+        >
+          {p.visualizer}
+        </section>
       </div>
 
       <section
         aria-label="Playback"
-        className="glass grid gap-x-6 gap-y-2 rounded-xl bg-ink/90 px-4 py-2.5 max-lg:sticky max-lg:bottom-3 max-lg:z-20 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-center"
+        className="glass grid gap-x-6 gap-y-2 rounded-xl bg-ink/90 px-4 py-2.5 max-lg:sticky max-lg:bottom-3 max-lg:z-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center"
       >
         <PlayerControls player={p.player} />
         {step && (
@@ -64,7 +61,16 @@ export function ModuleLayout(p: Props) {
         )}
       </section>
 
-      {p.drawer}
+      <div className="grid shrink-0 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
+        {p.drawer}
+        <section
+          aria-label="Live React"
+          className="glass thin-scroll min-w-0 rounded-xl p-4 lg:h-[16.75rem] lg:overflow-y-auto"
+        >
+          <h2 className="mb-3 text-sm font-medium">Live React</h2>
+          {p.live}
+        </section>
+      </div>
     </div>
   )
 }

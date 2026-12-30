@@ -77,6 +77,10 @@ export function useLabSensors() {
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // A short hold separates dragging from scrolling.
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: droppableCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: droppableCoordinates,
+      // Enter stays free to select or add, so only Space picks an item up.
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
   )
 }

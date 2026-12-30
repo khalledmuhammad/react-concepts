@@ -50,3 +50,37 @@
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
+
+/* The live panel shows plain HTML, so it needs the defaults that Tailwind resets. */
+@layer components {
+  .live-host {
+    @apply min-w-0 text-sm;
+  }
+  .live-host h1 {
+    @apply text-base font-semibold;
+  }
+  .live-host ul {
+    @apply flex flex-col gap-1.5;
+  }
+  .live-host li {
+    @apply rounded-md bg-glass px-2 py-1;
+  }
+  .live-host li:has(> input) {
+    @apply flex items-center gap-2;
+  }
+  .live-host li:has(> input) > p {
+    @apply w-14 shrink-0;
+  }
+  .live-host input {
+    @apply w-full min-w-0 rounded border border-line bg-ink-deep px-2 py-1 text-sm;
+  }
+  .live-host button {
+    @apply rounded border border-line bg-glass-strong px-2 py-1 text-sm;
+  }
+  .live-host .card {
+    @apply flex flex-col items-start gap-2 rounded-lg border border-line p-3;
+  }
+  .live-host .highlight {
+    @apply rounded bg-update/20 text-update;
+  }
+}

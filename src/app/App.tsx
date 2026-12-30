@@ -1,5 +1,5 @@
 import { Atom, Menu, X } from 'lucide-react'
-import { MotionConfig } from 'motion/react'
+import { MotionConfig, useReducedMotion } from 'motion/react'
 import { Activity, useState } from 'react'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { MODULES, type ModuleDef } from './registry'
@@ -9,9 +9,13 @@ import { useHashModule } from './useHashModule'
 export function App({ modules = MODULES }: { modules?: ModuleDef[] }) {
   const [activeId, open] = useHashModule(modules)
   const [menuOpen, setMenuOpen] = useState(false)
+  // Follows the system setting until the switch is used.
+  const systemReduced = useReducedMotion() ?? false
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const animate = choice ?? !systemReduced
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={animate ? 'never' : 'always'}>
       <div className="flex min-h-dvh flex-col bg-[radial-gradient(60rem_40rem_at_85%_-10%,rgb(130_170_255/0.13),transparent),radial-gradient(50rem_40rem_at_10%_110%,rgb(183_155_255/0.10),transparent)] lg:h-dvh lg:flex-row">
         <header className="flex items-center justify-between border-b border-line px-4 py-3 lg:hidden">
           <Brand />
@@ -29,21 +33,24 @@ export function App({ modules = MODULES }: { modules?: ModuleDef[] }) {
 
         <aside
           id="sidebar"
-          className={`thin-scroll w-full shrink-0 overflow-y-auto border-line max-lg:fixed max-lg:inset-x-0 max-lg:top-[3.75rem] max-lg:bottom-0 max-lg:z-40 max-lg:bg-ink max-lg:pt-4 lg:w-64 lg:border-r ${
+          className={`flex w-full shrink-0 flex-col border-line max-lg:fixed max-lg:inset-x-0 max-lg:top-[3.75rem] max-lg:bottom-0 max-lg:z-40 max-lg:bg-ink max-lg:pt-4 lg:w-72 lg:border-r ${
             menuOpen ? '' : 'max-lg:hidden'
           }`}
         >
           <div className="hidden px-5 py-5 lg:block">
             <Brand />
           </div>
-          <Sidebar
-            modules={modules}
-            activeId={activeId}
-            onOpen={(id) => {
-              open(id)
-              setMenuOpen(false)
-            }}
-          />
+          <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
+            <Sidebar
+              modules={modules}
+              activeId={activeId}
+              onOpen={(id) => {
+                open(id)
+                setMenuOpen(false)
+              }}
+            />
+          </div>
+          <AnimationSwitch on={animate} systemReduced={systemReduced} onChange={setChoice} />
         </aside>
 
         <main className="min-h-0 min-w-0 flex-1">
@@ -60,6 +67,38 @@ export function App({ modules = MODULES }: { modules?: ModuleDef[] }) {
         </main>
       </div>
     </MotionConfig>
+  )
+}
+
+function AnimationSwitch(p: {
+  on: boolean
+  systemReduced: boolean
+  onChange: (on: boolean) => void
+}) {
+  return (
+    <div className="border-t border-line px-5 py-3.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={p.on}
+        aria-labelledby="animations-label"
+        onClick={() => p.onChange(!p.on)}
+        className="flex w-full items-center justify-between text-sm"
+      >
+        <span id="animations-label">Animations</span>
+        <span
+          aria-hidden
+          className={`flex h-5 w-9 items-center rounded-full p-0.5 ${p.on ? 'justify-end bg-accent' : 'bg-glass-strong'}`}
+        >
+          <span className="size-4 rounded-full bg-fg" />
+        </span>
+      </button>
+      {p.systemReduced && !p.on && (
+        <p className="mt-1.5 text-xs text-muted">
+          Off because your system asks for reduced motion.
+        </p>
+      )}
+    </div>
   )
 }
 
