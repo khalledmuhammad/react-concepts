@@ -1,6 +1,5 @@
 import {
   DndContext,
-  DragOverlay,
   MeasuringStrategy,
   useDraggable,
   useDroppable,
@@ -11,10 +10,10 @@ import {
 } from '@dnd-kit/core'
 import { Play, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { createPortal } from 'react-dom'
 import { ALLOWED_CHILDREN, applyEdit, findNode } from '../../engine/vdom/edits'
 import { ELEMENT_TYPES, type CanvasNode, type ElementType } from '../../engine/vdom/types'
 import { labCollision, useLabSensors } from '../../ui/dnd'
+import { DragChip } from '../../ui/DragChip'
 import { resolveDrop } from './drops'
 import { Inspector } from './Inspector'
 import { VDOM_PRESETS } from './presets'
@@ -204,24 +203,7 @@ export function Playground({ lab }: { lab: VdomLab }) {
         </section>
       </div>
 
-      {/* The panels' backdrop filter would offset a fixed element inside them. */}
-      {createPortal(
-        <DragOverlay dropAnimation={null}>
-          {drag && (
-            <div className="w-max max-w-64 cursor-grabbing">
-              <span className="rounded-md border border-accent/60 bg-ink px-2 py-1 font-mono text-xs shadow-lg shadow-black/50">
-                {`<${labelOf(drag.activeId)}>`}
-              </span>
-              {problem && (
-                <p className="mt-2 rounded-md bg-remove px-2 py-1 text-xs font-medium text-ink">
-                  {problem}
-                </p>
-              )}
-            </div>
-          )}
-        </DragOverlay>,
-        document.body,
-      )}
+      <DragChip label={drag && `<${labelOf(drag.activeId)}>`} problem={problem} />
     </DndContext>
   )
 }

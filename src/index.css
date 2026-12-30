@@ -83,4 +83,20 @@
   .live-host .highlight {
     @apply rounded bg-update/20 text-update;
   }
+
+  .rerender-box {
+    @apply rounded-md border border-line p-1.5 text-xs;
+  }
+  .rerender-box > p {
+    @apply flex items-center gap-2 font-mono;
+  }
+  .rerender-box > p > em {
+    @apply text-context not-italic;
+  }
+  .rerender-box > p > b {
+    @apply ml-auto tabular-nums text-muted;
+  }
+  .rerender-box > div {
+    @apply mt-1.5 flex flex-col gap-1;
+  }
 }
