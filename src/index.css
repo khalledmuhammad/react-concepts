@@ -1,0 +1,52 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-ink: #0b0e16;
+  --color-ink-deep: #070910;
+  --color-fg: #e6e9f2;
+  --color-muted: #9aa3b8;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-glass: rgb(255 255 255 / 0.04);
+  --color-glass-strong: rgb(255 255 255 / 0.08);
+  --color-accent: #82aaff;
+
+  /* One meaning each, everywhere in the app. */
+  --color-insert: #5ee29a;
+  --color-update: #ffc65c;
+  --color-move: #b79bff;
+  --color-remove: #ff7086;
+  --color-reuse: #8b95ab;
+  --color-context: #4fd8eb;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink-deep font-sans text-fg antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.025));
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(18px);
+}
+
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
