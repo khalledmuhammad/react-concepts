@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen, within } from '@testing-library/react'
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { preloadFeatures } from 'motion/react'
@@ -186,4 +186,61 @@ test('clicking a palette item adds it to the selected element', async () => {
 test('the module reports a match with real React', async () => {
   await openModule()
   expect(within(live()).getByRole('status')).toHaveTextContent(/^Match/)
+})
+
+// ── Labels in the visualizer ────────────────────────────────────────────────
+
+const labelsIn = (tree: string) =>
+  within(screen.getByRole('region', { name: tree }))
+    .getAllByRole('listitem')
+    .map((row) => [row.textContent!.match(/^[a-z]+\d?/)![0], row.querySelector('svg')!.getAttribute('aria-label')])
+
+test('nodes in a remounted subtree are never labeled Reused', async () => {
+  await openModule()
+  await userEvent.click(screen.getByRole('button', { name: 'Change parent type' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Apply change' }))
+  const player = screen.getByRole('slider', { name: 'Step' }) as HTMLInputElement
+  const last = Number(player.max)
+  for (let i = 0; i < last - 1; i++) {
+    await userEvent.click(screen.getByRole('button', { name: 'Next step' }))
+  }
+  // Removed rows animate out first.
+  await waitFor(() => expect(labelsIn('Real DOM')).toHaveLength(5))
+  const [root, top, ...inside] = labelsIn('Real DOM')
+  expect(root[1]).toBe('Reused')
+  expect(top[1]).toBe('Insert')
+  expect(inside).toHaveLength(3)
+  expect(inside.every(([, label]) => label === 'New')).toBe(true)
+
+  // Only the top of the subtree gets an insert flag.
+  expect(labelsIn('New elements').slice(1).map(([, label]) => label)).toEqual([
+    'Insert',
+    'New',
+    'New',
+    'New',
+  ])
+
+  await userEvent.click(screen.getByRole('button', { name: 'Next step' }))
+  expect(labelsIn('Real DOM').slice(1).every(([, label]) => label === 'New')).toBe(true)
+})
+
+test('a refusal is also shown in the inspector, where the edit was made', async () => {
+  const canvas = await openModule()
+  await userEvent.click(screen.getByRole('button', { name: /Prepend, stable keys/ }))
+  await userEvent.click(within(canvas).getByRole('button', { name: /^li key ada/ }))
+  const field = screen.getByRole('textbox', { name: 'Key' })
+  await userEvent.clear(field)
+  await userEvent.type(field, 'grace{Enter}')
+  expect(screen.getByRole('region', { name: /^Selected/ })).toHaveTextContent('"grace"')
+})
+
+test('leaving a refused field by clicking another element keeps the reason on screen', async () => {
+  const canvas = await openModule()
+  await userEvent.click(screen.getByRole('button', { name: /Prepend, stable keys/ }))
+  await userEvent.click(within(canvas).getByRole('button', { name: /^li key ada/ }))
+  const field = screen.getByRole('textbox', { name: 'Key' })
+  await userEvent.clear(field)
+  await userEvent.type(field, 'grace')
+  await userEvent.click(within(canvas).getByRole('button', { name: /^li key alan/ }))
+  expect(screen.getByRole('alert')).toHaveTextContent('"grace"')
 })

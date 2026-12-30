@@ -114,7 +114,10 @@ export function Visualizer({ setup, snapshot, stepKey, renderedTotal }: Props) {
         </svg>
       </div>
 
-      <PropsTable snapshot={snapshot} />
+      <PropsTable
+        snapshot={snapshot}
+        memo={!!snapshot?.current && setup.memo.includes(componentOf(snapshot.current))}
+      />
     </div>
   )
 }
@@ -133,11 +136,16 @@ function Node(p: {
   const y = AT[id].y - BOX.h / 2
   const rendered = status === 'rendered'
   const flashing = rendered && snapshot?.current === id && !p.still
+  // A bailout under a parent that rendered means memo found equal props.
+  const parent = INSTANCES.find((other) => TREE[other].includes(id))
+  const stoppedByMemo = status === 'bailout' && !!parent && snapshot?.status[parent] === 'rendered'
   const caption =
     status === 'rendered'
       ? snapshot!.cause[id]!
       : status === 'bailout'
-        ? 'bailed out'
+        ? stoppedByMemo
+          ? 'stopped by memo'
+          : 'bailed out'
         : status === 'skipped'
           ? 'not visited'
           : ''
@@ -179,7 +187,7 @@ function Node(p: {
       >
         {caption}
       </text>
-      {p.setup.memo.includes(name) && <Shield active={status === 'bailout'} />}
+      {p.setup.memo.includes(name) && <Shield active={stoppedByMemo} />}
       {p.setup.consumers.includes(name) && (
         <circle cx={BOX.w - 14} cy={0} r={5} className="fill-context stroke-ink" strokeWidth={2} />
       )}
@@ -200,7 +208,7 @@ function Shield({ active }: { active: boolean }) {
   )
 }
 
-function PropsTable({ snapshot }: { snapshot: RerenderSnapshot | null }) {
+function PropsTable({ snapshot, memo }: { snapshot: RerenderSnapshot | null; memo: boolean }) {
   const current = snapshot?.current
   const props = snapshot?.props ?? []
   return (
@@ -208,7 +216,8 @@ function PropsTable({ snapshot }: { snapshot: RerenderSnapshot | null }) {
       {current && props.length > 0 ? (
         <table className="w-full table-fixed text-left">
           <caption className="pb-1 text-left text-muted">
-            Props of <span className="font-mono text-fg">{current}</span>, compared with Object.is
+            Props of <span className="font-mono text-fg">{current}</span>
+            {memo ? ', compared with Object.is' : '. React did not compare these: no memo'}
           </caption>
           <thead className="sr-only">
             <tr>
@@ -222,8 +231,10 @@ function PropsTable({ snapshot }: { snapshot: RerenderSnapshot | null }) {
               <tr key={prop.name} className="border-t border-line">
                 <td className="py-1">{prop.name}</td>
                 <td className="py-1">{`${prop.before} → ${prop.after}`}</td>
-                <td className={`py-1 text-right ${prop.equal ? 'text-reuse' : 'text-remove'}`}>
-                  {prop.equal ? 'same' : 'different'}
+                <td
+                  className={`py-1 text-right ${prop.equal || !memo ? 'text-reuse' : 'text-remove'}`}
+                >
+                  {memo ? (prop.equal ? 'same' : 'different') : prop.equal ? 'unchanged' : 'new value'}
                 </td>
               </tr>
             ))}

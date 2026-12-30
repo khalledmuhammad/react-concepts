@@ -1,19 +1,21 @@
-import { ArrowUpDown, Check, Minus, Pencil, Plus, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpDown, Check, Minus, Pencil, Plus, Sparkle, X, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Step } from '../../engine/trace'
 import type { CanvasNode, FiberNode, VdomSnapshot } from '../../engine/vdom/types'
 
-type Tone = 'insert' | 'update' | 'move' | 'remove' | 'reuse' | 'waiting'
+type Tone = 'insert' | 'created' | 'update' | 'move' | 'remove' | 'reuse' | 'waiting'
 
 const TONES: Record<Tone, { label: string; icon: LucideIcon; text: string; box: string }> = {
   insert: { label: 'Insert', icon: Plus, text: 'text-insert', box: 'border-insert/50 bg-insert/10' },
+  // Created with its parent, which is inserted as one piece.
+  created: { label: 'New', icon: Sparkle, text: 'text-insert', box: 'border-insert/25 bg-insert/5' },
   update: { label: 'Update', icon: Pencil, text: 'text-update', box: 'border-update/50 bg-update/10' },
   move: { label: 'Move', icon: ArrowUpDown, text: 'text-move', box: 'border-move/50 bg-move/10' },
   remove: { label: 'Delete', icon: X, text: 'text-remove', box: 'border-remove/50 bg-remove/10' },
   reuse: { label: 'Reused', icon: Check, text: 'text-reuse', box: 'border-line bg-glass' },
   waiting: { label: 'Not reached yet', icon: Minus, text: 'text-muted/60', box: 'border-line/60' },
 }
-const LEGEND: Tone[] = ['insert', 'update', 'move', 'remove', 'reuse']
+const LEGEND: Tone[] = ['insert', 'created', 'update', 'move', 'remove', 'reuse']
 
 interface Row {
   id: string
@@ -189,7 +191,7 @@ function nextRows(next: CanvasNode, snapshot: VdomSnapshot): Row[] {
         ? decision.flags.length > 0
           ? decision.flags
           : ['reuse']
-        : ['insert']
+        : [decision.flags.includes('insert') ? 'insert' : 'created']
     return {
       id: node.id,
       depth,
@@ -204,6 +206,7 @@ function nextRows(next: CanvasNode, snapshot: VdomSnapshot): Row[] {
 
 function domRows(dom: FiberNode, snapshot: VdomSnapshot): Row[] {
   const { op } = snapshot
+  const survivors = new Set(snapshot.prev ? flatten(snapshot.prev).map((r) => r.node.fiber) : [])
   const tone: Tone | null =
     op === null ? null : op.kind === 'className' || op.kind === 'text' ? 'update' : op.kind
   return flatten(dom).map(({ node, depth }) => ({
@@ -214,6 +217,8 @@ function domRows(dom: FiberNode, snapshot: VdomSnapshot): Row[] {
     keyText: null,
     fiber: node.fiber,
     detail: detailOf(node),
-    tones: [tone && op?.fiber === node.fiber ? tone : 'reuse'],
+    tones: [
+      tone && op?.fiber === node.fiber ? tone : survivors.has(node.fiber) ? 'reuse' : 'created',
+    ],
   }))
 }

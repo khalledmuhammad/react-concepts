@@ -191,7 +191,11 @@ export function simulate(setup: RerenderSetup, state: RenderState, trigger: Trig
   step(
     'commit',
     `${rendered.length} of ${INSTANCES.length} rendered`,
-    'These components ran their function again. The DOM changes only where their output differs, which here is just the counters.',
+    `These components ran their function again. The DOM changes only where their output differs, which here is ${
+      trigger.kind === 'theme' && setup.consumers.length > 0
+        ? 'the counters and the theme in every component that reads it'
+        : 'just the counters'
+    }.`,
     null,
   )
 

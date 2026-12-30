@@ -193,6 +193,7 @@ export function Playground({ lab }: { lab: VdomLab }) {
               key={selected.id}
               node={selected}
               isRoot={selected.id === lab.draft.id}
+              refusal={lab.refusal?.nodeId === selected.id ? lab.refusal.reason : null}
               onEdit={lab.edit}
             />
           ) : (

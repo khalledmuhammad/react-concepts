@@ -138,3 +138,11 @@ test('counts accumulate, and the input state is left alone', () => {
   expect(second.counts).toMatchObject({ App: 1, Row1: 2, Row2: 1 })
   expect(INITIAL_STATE.counts.App).toBe(0)
 })
+
+test('the last step names every DOM change, including the theme text', () => {
+  const lastDetail = (s: RerenderSetup, trigger: Trigger) =>
+    simulate(s, INITIAL_STATE, trigger).steps.at(-1)!.detail
+  expect(lastDetail(setup({ consumers: ['Header'] }), theme)).toMatch(/counters and the theme/)
+  expect(lastDetail(setup(), theme)).toMatch(/just the counters/)
+  expect(lastDetail(setup({ consumers: ['Header'] }), on('App'))).toMatch(/just the counters/)
+})

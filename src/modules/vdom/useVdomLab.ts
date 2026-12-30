@@ -121,7 +121,9 @@ export function useVdomLab(): VdomLab {
     },
 
     select(selectedId) {
-      patch({ selectedId, refusal: null })
+      // Clicking away from a field commits it first. If that edit was refused,
+      // the reason has to outlive this click.
+      patch({ selectedId })
     },
 
     loadPreset(id) {

@@ -1,9 +1,12 @@
 import { act, render, renderHook, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test } from 'vitest'
-import { INITIAL_STATE } from '../../engine/rerender/simulate'
+import { INITIAL_STATE, simulate } from '../../engine/rerender/simulate'
+import type { InstanceId, RerenderSetup, Trigger } from '../../engine/rerender/types'
 import { RerenderModule } from './RerenderModule'
+import { EMPTY_SETUP } from './tokens'
 import { useRerenderLab } from './useRerenderLab'
+import { Visualizer } from './Visualizer'
 
 async function startLab() {
   const hook = renderHook(() => useRerenderLab())
@@ -78,4 +81,41 @@ test('rapid clicks during playback stay in step with React', async () => {
   for (let i = 0; i < 6; i++) await userEvent.click(button)
   expect(within(live()).getByRole('status')).toHaveTextContent(/^Match/)
   expect(live().querySelector('[data-instance="Row3"]')).toHaveTextContent('6')
+})
+
+// ── What the visualizer claims ──────────────────────────────────────────────
+
+const shielded = { memo: ['Header' as const], consumers: [], stable: [] }
+const stepAt = (setup: RerenderSetup, trigger: Trigger, id: InstanceId) =>
+  simulate(setup, INITIAL_STATE, trigger).steps.find((s) => s.snapshot.current === id && s.phase === 'render')!
+const show = (setup: RerenderSetup, trigger: Trigger, id: InstanceId) =>
+  render(
+    <Visualizer
+      setup={setup}
+      snapshot={stepAt(setup, trigger, id).snapshot}
+      stepKey="0"
+      renderedTotal={1}
+    />,
+  )
+
+test('without memo, the props table says React compared nothing', () => {
+  show(EMPTY_SETUP, { kind: 'state', target: 'App' }, 'Dashboard')
+  const table = screen.getByRole('table')
+  expect(table).toHaveAccessibleName(/did not compare/)
+  expect(table).not.toHaveTextContent(/Object\.is|different/)
+  expect(table).toHaveTextContent('#a1 → #a2')
+})
+
+test('with memo, the props table shows the comparison', () => {
+  show(shielded, { kind: 'state', target: 'App' }, 'Header')
+  expect(screen.getByRole('table')).toHaveAccessibleName(/Object\.is/)
+  expect(screen.getByRole('table')).toHaveTextContent('same')
+})
+
+test('memo gets credit only for a render it stopped', () => {
+  const { unmount } = show(shielded, { kind: 'state', target: 'App' }, 'Header')
+  expect(screen.getByText('stopped by memo')).toBeInTheDocument()
+  unmount()
+  show(shielded, { kind: 'state', target: 'Row2' }, 'Row2')
+  expect(screen.queryByText('stopped by memo')).not.toBeInTheDocument()
 })

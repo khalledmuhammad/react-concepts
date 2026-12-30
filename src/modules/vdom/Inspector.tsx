@@ -6,19 +6,25 @@ import { ELEMENT_TYPES, type CanvasNode, type ElementType } from '../../engine/v
 interface Props {
   node: CanvasNode
   isRoot: boolean
+  /** Why the last edit to this node was refused. */
+  refusal: string | null
   onEdit: (edit: Edit) => void
 }
 
 const FIELD =
   'w-full rounded-md border border-line bg-ink-deep/70 px-2 py-1.5 font-mono text-xs disabled:opacity-50'
 
-export function Inspector({ node, isRoot, onEdit }: Props) {
+export function Inspector({ node, isRoot, refusal, onEdit }: Props) {
   const set = (patch: Extract<Edit, { kind: 'set' }>['patch']) =>
     onEdit({ kind: 'set', id: node.id, patch })
   const types: readonly ElementType[] = isRoot ? ['div', 'section'] : ELEMENT_TYPES
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+      {/* The tree announces it. This copy is for when the tree is scrolled away. */}
+      {refusal && (
+        <p className="col-span-2 rounded-md bg-remove/15 px-2 py-1 text-xs text-remove">{refusal}</p>
+      )}
       <label className="block text-xs text-muted">
         <span className="mb-1 block">Type</span>
         <select
