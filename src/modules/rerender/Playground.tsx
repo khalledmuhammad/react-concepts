@@ -153,7 +153,7 @@ function Shelf({ removing }: { removing: boolean }) {
     <section
       ref={setNodeRef}
       aria-labelledby="rerender-tokens"
-      className={`rounded-lg ${
+      className={`@container rounded-lg ${
         removing ? `outline-1 outline-offset-4 outline-dashed ${isOver ? 'outline-remove' : 'outline-line'}` : ''
       }`}
     >
@@ -163,7 +163,7 @@ function Shelf({ removing }: { removing: boolean }) {
           {removing ? 'drop here to remove' : 'drag onto the tree below'}
         </span>
       </h2>
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-1.5 @md:grid-cols-4">
         {TOKENS.map((token) => (
           <ShelfToken key={token} token={token} />
         ))}
@@ -262,7 +262,7 @@ function ComponentCard({ id, ...shared }: CardProps) {
       )}
 
       {children.length > 0 && (
-        <div className={`mt-2 gap-2 ${id === 'List' ? 'grid sm:grid-cols-3' : 'flex flex-col'}`}>
+        <div className={`mt-2 gap-2 ${id === 'List' ? 'grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))]' : 'flex flex-col'}`}>
           {children.map((child) => (
             <ComponentCard key={child} id={child} {...shared} />
           ))}

@@ -34,7 +34,7 @@ export function Drawer({ code, activeAnchor, step, notes }: Props) {
   }
 
   return (
-    <section aria-label="Code and explanation" className="glass flex min-h-0 flex-col rounded-xl">
+    <section aria-label="Code and explanation" className="glass flex min-h-0 min-w-0 flex-col rounded-xl">
       <div className="flex items-center justify-between px-2 py-1.5">
         <div role="tablist" aria-label="Drawer" className="flex gap-1" onKeyDown={onKeyDown}>
           {TABS.map((name, i) => (
